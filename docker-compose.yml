@@ -1,0 +1,37 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: ccx-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ccx
+      POSTGRES_PASSWORD: ccx_dev_password
+      POSTGRES_DB: code_collaborator
+    ports:
+      - "5434:5432"
+    volumes:
+      - ccx_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ccx -d code_collaborator"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: ccx-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - ccx_redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  ccx_postgres_data:
+  ccx_redis_data:
